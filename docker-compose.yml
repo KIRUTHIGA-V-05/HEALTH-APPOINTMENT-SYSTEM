@@ -1,0 +1,29 @@
+version: '3.8'
+services:
+  db:
+    image: gvenzl/oracle-xe:21-slim
+    environment:
+      - ORACLE_PASSWORD=healthdb123
+    ports:
+      - "1521:1521"
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+      - ./backend/db/oracle_init.sql:/container-entrypoint-initdb.d/oracle_init.sql
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      - ORACLE_USER=system
+      - ORACLE_PASS=healthdb123
+      - ORACLE_DSN=db:1521/XE
+    depends_on:
+      - db
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+volumes:
+  oracle-data:
